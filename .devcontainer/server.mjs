@@ -1,4 +1,5 @@
 // プレビュー用のサーバー（http://localhost:3000/）。ファイルが変わると、開いているページを再読み込みする。
+// /api/ で始まる呼び出しは、AIの窓口（1つ上のフォルダーの ai.mjs）に取り次ぐ。
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
@@ -27,7 +28,7 @@ const types = {
   '.ico': 'image/x-icon',
 };
 
-const ignored = (part) => part.startsWith('.') || ['node_modules', 'venv', '__pycache__'].includes(part);
+const ignored = (part) => part.startsWith('.') || ['node_modules', 'venv', '__pycache__', 'ai.mjs'].includes(part);
 
 const reloadPath = '/__reload';
 const reloadScript = `<script>new EventSource('${reloadPath}').onmessage = () => location.reload();</script>`;
@@ -48,6 +49,40 @@ async function snapshot(dir = root) {
   return result;
 }
 
+// AIの窓口。ai.mjs に書きまちがいがあっても、プレビューは動かし続ける
+let ai = null;
+let aiError = '';
+try {
+  ai = await import('../ai.mjs');
+} catch (cause) {
+  aiError = `AIの窓口（ai.mjs）を読み込めませんでした：${cause.message}`;
+  console.error(aiError);
+}
+
+// AIが答えている間は、再読み込みを待たせる（答えが届く前に、ページが変わらないように）
+let chatting = 0;
+let pendingReload = false;
+function sendReload() {
+  for (const client of clients) client.write('data: reload\n\n');
+}
+
+async function handleApi(request, response) {
+  if (!ai) {
+    response.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify({ error: aiError }));
+    return;
+  }
+  chatting += 1;
+  try {
+    await ai.handleApi(request, response);
+  } finally {
+    chatting -= 1;
+    if (chatting === 0 && pendingReload) {
+      pendingReload = false;
+      setTimeout(sendReload, 500); // 答えが画面に届いてから、再読み込みする
+    }
+  }
+}
+
 let last = await snapshot().catch(() => null);
 let checking = false;
 setInterval(async () => {
@@ -56,7 +91,8 @@ setInterval(async () => {
   try {
     const now = await snapshot();
     if (last !== null && now !== last) {
-      for (const client of clients) client.write('data: reload\n\n');
+      if (chatting > 0) pendingReload = true; // AIが答えている間は、再読み込みを待たせる
+      else sendReload();
     }
     last = now;
   } catch {
@@ -77,6 +113,8 @@ function withReload(body) {
 }
 
 createServer(async (request, response) => {
+  if (request.url?.startsWith('/api/')) return handleApi(request, response);
+
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405).end('Method not allowed');
     return;

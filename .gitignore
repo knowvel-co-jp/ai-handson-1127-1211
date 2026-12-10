@@ -2,3 +2,13 @@ node_modules/
 .env
 .env.*
 .DS_Store
+
+# AIチャットの会話の記録と、AIが書き換える前の index.html の控え
+.devcontainer/chats.json
+.devcontainer/backup/
+
+# 取説のPDF（授業で学生が入れる。GitHub には載せない）
+取説/
+
+# 手元の実験用の Dev Container の設定（授業のPCには配らない）
+.devcontainer/local/
