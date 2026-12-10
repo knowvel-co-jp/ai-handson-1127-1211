@@ -26,7 +26,7 @@ KnowvelのWindows PC 10台で、Dev Container（WSL2＋Docker Desktop）の中�
 - AIが `index.html` を書き換えると、その直前の状態が `.devcontainer/backup/` に残ります（学生には見えません）。戻したいときは、AIチャットに「さっきの変更を元に戻して」と頼みます。それで直らないときは、スタッフが控えのファイルを `index.html` に写します。
 - AIは Claude Agent SDK で動かします（`Dockerfile` で入れています）。チャットのモデルは環境変数 `CHAT_MODEL`、鍵と接続先は Claude Code と同じ環境変数を使います。
 - 確かめ方：コンテナのターミナルで `curl -s localhost:3000/api/status` を実行すると、モデル・鍵の有無・接続先が出ます。
-- コンテナを使わずに手元で動かすとき：このフォルダーで `npm install --no-save @anthropic-ai/claude-agent-sdk@0.3.337` を1回実行してから、`node .devcontainer/server.mjs`。環境変数に鍵がなければ、そのPCの Claude Code のログインを使います。
+- コンテナを使わずに手元で動かすとき：このフォルダーで `npm install --no-save @anthropic-ai/claude-agent-sdk@0.3.337` を1回実行してから、`node --watch .devcontainer/server.mjs`（`--watch` を付けると、`ai.mjs` を変えたときに自動で起動し直す）。環境変数に鍵がなければ、そのPCの Claude Code のログインを使います。
 
 ## PCの準備（スタッフ用）
 
