@@ -43,8 +43,7 @@
           ".gitattributes": true,
           ".gitignore": true,
           "README.md": true,
-          "CLAUDE.md": true,
-          "ai.mjs": true
+          "CLAUDE.md": true
         }
       }
     }

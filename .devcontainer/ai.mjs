@@ -1,4 +1,4 @@
-// AIの窓口。プレビュー用のサーバー（.devcontainer/server.mjs）が、POST /api/chat を受けたときに、ここを呼ぶ。
+// AIの窓口。プレビュー用のサーバー（同じフォルダーの server.mjs）が、/api/ で始まる呼び出しを受けたときに、ここを呼ぶ。
 // 使い方は CLAUDE.md の「AIチャットの作り方」を見る。
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const root = fileURLToPath(new URL('.', import.meta.url));
+const root = fileURLToPath(new URL('..', import.meta.url)); // 作業フォルダー（この .devcontainer の1つ上）
 
 // ============================================================
 // AIの窓口（POST /api/chat）

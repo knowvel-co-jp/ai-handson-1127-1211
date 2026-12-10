@@ -10,8 +10,8 @@ KnowvelのWindows PC 10台で、Dev Container（WSL2＋Docker Desktop）の中�
 | `CLAUDE.md` | Claude Code が毎回読むルール（答え方・作り方） |
 | `.devcontainer/devcontainer.json` | コンテナの設定（Claude Code の設定、プレビューの起動など） |
 | `.devcontainer/Dockerfile` | コンテナのイメージ（Node.js の公式イメージに、日本語のPDFを読むための道具（`pdftoppm`・`pdftotext` と日本語の文字のデータ）、`rg`、Python の `pip` を足したもの） |
-| `.devcontainer/server.mjs` | プレビューを表示するための小さなサーバー。ファイルが変わると、開いているページを自動で再読み込みする。`POST /api/chat` は `ai.mjs` に取り次ぐ |
-| `ai.mjs` | Day2用の、AIに質問する窓口。`index.html` を読んだり書き換えたりできるAIを動かす |
+| `.devcontainer/server.mjs` | プレビューを表示するための小さなサーバー。ファイルが変わると、開いているページを自動で再読み込みする。`/api/` で始まる呼び出しは `ai.mjs` に取り次ぐ |
+| `.devcontainer/ai.mjs` | Day2用の、AIに質問する窓口。`index.html` を読んだり書き換えたりできるAIを動かす |
 | `setup/configure-pc.ps1` | PCごとの下準備（スリープ停止・VS Codeの設定と日本語化・キーの登録） |
 | `setup/install-pc.ps1` | PCごとの導入（WSL・Docker Desktop・Git・VS Codeを決めた版で入れ、取り出しと `configure-pc.ps1` まで行う。管理者のPowerShellで2回実行する） |
 
@@ -19,7 +19,7 @@ KnowvelのWindows PC 10台で、Dev Container（WSL2＋Docker Desktop）の中�
 
 ## AIチャットの窓口（Day2）
 
-学生は Claude Code に頼んで、`index.html` の中にAIチャットを作ります。AIを呼ぶ部分は `ai.mjs` に用意してあり、使い方は `CLAUDE.md` の「AIチャットの作り方」に書いてあります。`ai.mjs` は、Claude Code が頼まれて書き換えることがあります（`.devcontainer` の中は Claude Code が編集できないため、外に置いています）。`ai.mjs` に書きまちがいがあっても、プレビューは動き続け、チャットにはその理由が出ます。
+学生は Claude Code に頼んで、`index.html` の中にAIチャットを作ります。AIを呼ぶ部分は `.devcontainer/ai.mjs` に用意してあり、使い方は `CLAUDE.md` の「AIチャットの作り方」に書いてあります。`ai.mjs` は、Claude Code が頼まれて書き換えることがあります。`.devcontainer` は Claude Code が特別に守るフォルダーなので、書き換えのときに確認が出るか、判定役のAIが可否を決めます（Claude Code の許可の設定による）。`ai.mjs` に書きまちがいがあっても、プレビューは動き続け、チャットにはその理由が出ます。
 
 - 窓口は `/api/chat` の1つだけです（POST で質問、GET で会話の取り出し、DELETE で会話のやり直し。やり直しても、前のやり取りは記録に残ります）。AIへの指示文と、AIがWiki（`index.html`）をどこまで使えるか（会話だけ／読む／書き換える）は、`index.html` から呼ぶときに決めます。設定ファイルはありません。
 - 会話は、会話の名前ごとに `.devcontainer/chats.json` に残ります（学生には見えません。授業の前に空にしたいときは、このファイルを消します）。
