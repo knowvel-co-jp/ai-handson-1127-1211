@@ -21,7 +21,7 @@ KnowvelのWindows PC 10台で、Dev Container（WSL2＋Docker Desktop）の中�
 
 学生は Claude Code に頼んで、`index.html` の中にAIチャットを作ります。AIを呼ぶ部分は `ai.mjs` に用意してあり、使い方は `CLAUDE.md` の「AIチャットの作り方」に書いてあります。`ai.mjs` は、Claude Code が頼まれて書き換えることがあります（`.devcontainer` の中は Claude Code が編集できないため、外に置いています）。`ai.mjs` に書きまちがいがあっても、プレビューは動き続け、チャットにはその理由が出ます。
 
-- 窓口は `/api/chat` の1つだけです（POST で質問、GET で会話の取り出し、DELETE で会話の消去）。AIへの指示文と、AIがWiki（`index.html`）をどこまで使えるか（会話だけ／読む／書き換える）は、`index.html` から呼ぶときに決めます。設定ファイルはありません。
+- 窓口は `/api/chat` の1つだけです（POST で質問、GET で会話の取り出し、DELETE で会話のやり直し。やり直しても、前のやり取りは記録に残ります）。AIへの指示文と、AIがWiki（`index.html`）をどこまで使えるか（会話だけ／読む／書き換える）は、`index.html` から呼ぶときに決めます。設定ファイルはありません。
 - 会話は、会話の名前ごとに `.devcontainer/chats.json` に残ります（学生には見えません。授業の前に空にしたいときは、このファイルを消します）。
 - AIが `index.html` を書き換えると、その直前の状態が `.devcontainer/backup/` に残ります（学生には見えません）。戻したいときは、AIチャットに「さっきの変更を元に戻して」と頼みます。それで直らないときは、スタッフが控えのファイルを `index.html` に写します。
 - AIは Claude Agent SDK で動かします（`Dockerfile` で入れています）。チャットのモデルは環境変数 `CHAT_MODEL`、鍵と接続先は Claude Code と同じ環境変数を使います。

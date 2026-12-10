@@ -15,7 +15,8 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 //   送るもの：{ message, chat, instructions, wiki }
 //   返すもの：{ reply, changed }　失敗したときは { error }
 //   会話は、会話の名前（chat）ごとに、ファイルに残す。どの端末から開いても、同じ名前なら同じ会話になる。
-//   GET /api/chat?chat=名前 で会話を返す（名前を付けなければ、すべての会話）。DELETE で、その会話を消す。
+//   GET /api/chat?chat=名前 で会話を返す（名前を付けなければ、すべての会話）。
+//   DELETE で、その会話をやり直す（前のやり取りは、別の名前で残る）。
 // ============================================================
 
 const AI = {
@@ -156,10 +157,15 @@ export async function handleApi(request, response) {
   // ここから下は、ほかのサイトのページからは呼べないようにする（JSON と明示した送り方だけ受け付ける）
   if (!String(request.headers['content-type']).includes('application/json')) return sendJson(response, 415, { error: 'JSON で送ってください' });
 
-  // 会話を消す
+  // 会話をやり直す。前のやり取りは消さずに、別の名前で残す（あとで、質問のログとして使えるように）
   if (request.method === 'DELETE') {
-    delete chats[url.searchParams.get('chat') || 'main'];
-    await writeFile(chatsFile, JSON.stringify(chats, null, 1));
+    const name = url.searchParams.get('chat') || 'main';
+    if (chats[name]?.length) {
+      const until = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 19).replace('T', ' '); // 日本時間
+      chats[`${name}（${until} まで）`] = chats[name];
+      delete chats[name];
+      await writeFile(chatsFile, JSON.stringify(chats, null, 1));
+    }
     return sendJson(response, 200, { messages: [] });
   }
   if (request.method !== 'POST') return sendJson(response, 405, { error: 'この呼び方はできません' });
