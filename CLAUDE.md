@@ -48,15 +48,15 @@ AIの答え方（指示文）と、AIがWikiをどこまで使えるかは、**�
 const response = await fetch('/api/chat', {
   method: 'POST', // DELETE のときも、headers はこのまま付ける
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ message, chat: 'qa', instructions: AI_INSTRUCTIONS, wiki: 'none' }),
+  body: JSON.stringify({ message, chat: 'qa', instructions: AI_INSTRUCTIONS, wiki: 'read' }),
 });
 const result = await response.json(); // { reply, changed } または { error }
 ```
 
 ### 作るときに守ること
-- **最初に作るときは `wiki: "none"` にします。** 「Wikiを読めるように」と頼まれてから `"read"` に、「Wikiを書き換えられるように」と頼まれてから `"write"` に変えます。先回りして変えないでください。
+- **最初に作るときから `wiki: "read"` にします。** AIチャットは、Wikiを読んで答えるものとして作ってください（「Wikiを読めるように」と頼まれるのを待たない）。「Wikiを書き換えられるように」と頼まれてから `"write"` に変えます。`"write"` は、先回りして使わないでください。
 - **AIへの指示文は、1か所にまとめます。** `const AI_INSTRUCTIONS = \`…\`;` のように名前を付けて、チャットのプログラムのいちばん上に置いてください。
-- **最初の指示文は、1〜2文で短く書きます。** 例：「あなたは、装置Wikiの案内係です。日本語で答えてください。」。答え方の決まり（分からないときの答え方、聞き返し、参照の書き方、長さなど）は、頼まれてから足してください。
+- **最初の指示文は、1〜2文で短く書きます。** 例：「あなたは、設備Wikiの案内係です。Wikiを読んで、日本語で答えてください。」。答え方の決まり（分からないときの答え方、聞き返し、参照の書き方、長さなど）は、頼まれてから足してください。
 - **会話は、サーバーが覚えています。** ページを開いたときに、必ず `GET /api/chat?chat=名前` を呼んで、これまでのやり取りを画面に出してください。ページの側（localStorage など）には保存しないでください。どの端末から開いても、同じ会話が見えます。
 - **すでにある会話の名前は、変えないでください。** 名前を変えると、前の会話が見えなくなります。
 - **ページは、勝手に読み込み直されます**（ファイルが変わったときと、AIがWikiを書き換えたとき）。上の決まりを守っていれば、会話は消えません。自分で読み込み直す処理は書かないでください。
@@ -70,7 +70,8 @@ const result = await response.json(); // { reply, changed } または { error }
 | 頼まれること | 変える所 |
 |---|---|
 | AIの答え方、口調、守ってほしいことを変えたい | `AI_INSTRUCTIONS` の文章 |
-| AIがWikiを読んで答えられるようにしたい | `wiki` を `"read"` に |
+| AIがWikiを読んで答えられるようにしたい | 最初からそうなっている（`wiki` が `"read"` かを確かめる） |
+| Wikiを読まずに、会話だけにしたい | `wiki` を `"none"` に |
 | AIがWikiを書き換えられるようにしたい | `wiki` を `"write"` に |
 | 質問する所と、書き換えを頼む所を分けたい | 入力欄を2つにして、`chat` の名前・指示文・`wiki` を、それぞれ別にする（例：質問用は `"qa"` と `"read"`、書き換え用は `"edit"` と `"write"`） |
 | 決まった質問をボタンで送りたい | ボタンを押したときに、決めた `message` を送る |
